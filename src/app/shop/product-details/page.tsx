@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { motion } from 'framer-motion';
@@ -11,10 +11,15 @@ import { useSearchParams } from 'next/navigation';
 
 import { products } from '@/data/products';
 import { ProductCard } from '@/components/ui/ProductCard';
-import { Suspense } from 'react';
 
 function ProductDetailsContent() {
   const searchParams = useSearchParams();
+  const [isMounted, setIsMounted] = useState(false);
+  
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const productId = searchParams.get('id') || 'W-201';
   
   // Find product from data first for reliability on refresh
@@ -60,9 +65,22 @@ function ProductDetailsContent() {
   const [selectedSize, setSelectedSize] = useState(productData.sizes[2]);
   const [mainImage, setMainImage] = useState(productData.images[0]);
 
+  // Sync mainImage when product data loads or changes
+  React.useEffect(() => {
+    setMainImage(productData.images[0]);
+  }, [productData.images[0]]);
+
   const relatedProducts = products
     .filter(p => p.category === productCategory && p.id !== productId)
     .slice(0, 4);
+
+  if (!isMounted) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="w-12 h-12 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-background">
