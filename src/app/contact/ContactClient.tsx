@@ -6,6 +6,7 @@ import { Footer } from '@/components/layout/Footer';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { useCart } from '@/context/CartContext';
 
 export default function ContactClient() {
